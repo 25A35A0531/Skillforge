@@ -1,174 +1,159 @@
+
+
 // import React, { useEffect, useState } from "react";
 // import { useNavigate } from "react-router-dom";
 
-// function CoursesDashboard() {
+// function MyCourses() {
 //   const [courses, setCourses] = useState([]);
+//   const [search, setSearch] = useState("");
 //   const navigate = useNavigate();
 
-//   /* LOAD COURSES */
 //   useEffect(() => {
-//     const stored =
+//     const storedCourses =
 //       JSON.parse(localStorage.getItem("courses")) || [];
-//     setCourses(stored);
+//     setCourses(storedCourses);
 //   }, []);
 
-//   /* DELETE COURSE */
 //   const deleteCourse = (index) => {
 //     if (!window.confirm("Delete this course?")) return;
 
-//     const updated = [...courses];
-//     updated.splice(index, 1);
-
-//     setCourses(updated);
+//     const updated = courses.filter((_, i) => i !== index);
 //     localStorage.setItem("courses", JSON.stringify(updated));
+//     setCourses(updated);
 //   };
 
-//   /* NAVIGATE TO EDIT PAGE */
-//   const editCourse = (index) => {
-//     navigate(`/edit-course/${index}`);
+//   // ✅ go to AddCourse page
+//   const handleCreate = () => {
+//     navigate("/addcourse");
 //   };
 
-//   /* CALCULATE REAL PROGRESS */
-//   const calculateProgress = (course) => {
-//     let totalLessons = 0;
-//     let completedLessons = 0;
-
-//     course.modules?.forEach((module) => {
-//       module.lessons?.forEach((lesson) => {
-//         totalLessons++;
-//         if (lesson.completed) {
-//           completedLessons++;
-//         }
-//       });
+//   // ✅ open edit mode
+//   const handleEdit = (index) => {
+//     navigate("/editcourse", {
+//       state: {
+//         editIndex: index,
+//         courseData: courses[index],
+//       },
 //     });
-
-//     if (totalLessons === 0) return 0;
-
-//     return Math.round(
-//       (completedLessons / totalLessons) * 100
-//     );
 //   };
+
+//   const filteredCourses = courses.filter((course) =>
+//     course.title?.toLowerCase().includes(search.toLowerCase())
+//   );
 
 //   return (
 //     <div className="container mt-4">
-//       <div className="d-flex justify-content-between align-items-center mb-4">
-//         <h3>Courses</h3>
 
-//         <button
-//           className="btn btn-primary"
-//           onClick={() => navigate("/add-course")}
-//         >
+//       {/* HEADER */}
+//       <div className="d-flex justify-content-between align-items-center mb-3">
+//         <div>
+//           <h3 className="fw-bold">Courses</h3>
+//           <small className="text-muted">
+//             {courses.length} courses created
+//           </small>
+//         </div>
+
+//         <button className="btn btn-primary" onClick={handleCreate}>
 //           + New Course
 //         </button>
 //       </div>
 
+//       {/* SEARCH */}
+//       <input
+//         type="text"
+//         className="form-control mb-4"
+//         placeholder="Search courses..."
+//         value={search}
+//         onChange={(e) => setSearch(e.target.value)}
+//       />
+
 //       <div className="row">
-//         {courses.map((course, index) => {
-//           const progress = calculateProgress(course);
+//         {filteredCourses.map((course, index) => (
+//           <div className="col-md-6 mb-4" key={index}>
+//             <div className="card shadow-sm border-0 rounded-4 p-4">
 
-//           return (
-//             <div className="col-md-6 mb-4" key={index}>
-//               <div className="card shadow-sm p-3 rounded-4">
-
-//                 {/* HEADER */}
-//                 <div className="d-flex justify-content-between">
-//                   <div className="d-flex gap-3">
-//                     <div style={{ fontSize: 30 }}>
-//                       {course.icon || "📘"}
-//                     </div>
-
-//                     <div>
-//                       <h5 className="mb-0">
-//                         {course.title}
-//                       </h5>
-
-//                       <small className="text-muted">
-//                         {course.category}
-//                       </small>
-//                     </div>
-//                   </div>
-
-//                   <span
-//                     className={`badge ${
-//                       course.status === "PUBLISHED"
-//                         ? "bg-success"
-//                         : course.status === "DRAFT"
-//                         ? "bg-warning text-dark"
-//                         : "bg-secondary"
-//                     }`}
-//                   >
-//                     {course.status}
-//                   </span>
-//                 </div>
-
-//                 {/* DESCRIPTION */}
-//                 <p className="text-muted mt-2">
-//                   {course.description}
-//                 </p>
-
-//                 {/* STATS */}
-//                 <div className="d-flex justify-content-between align-items-center">
-//                   <div>
-//                     👥 {course.students || 0}
-//                     &nbsp;&nbsp;
-//                     💲 {course.price || 0}
-//                   </div>
-
-//                   <div>
-//                     {progress}%
-//                   </div>
-//                 </div>
-
-//                 {/* PROGRESS BAR */}
-//                 <div
-//                   className="progress mt-2"
-//                   style={{ height: 6 }}
-//                 >
-//                   <div
-//                     className="progress-bar"
-//                     style={{ width: `${progress}%` }}
-//                   />
-//                 </div>
-
-//                 {/* FOOTER */}
-//                 <div className="d-flex justify-content-between mt-3">
-//                   <div>
-//                     <button
-//                       className="btn btn-sm btn-outline-primary"
-//                       onClick={() => editCourse(index)}
-//                     >
-//                       ✏ Edit
-//                     </button>
-
-//                     <button
-//                       className="btn btn-sm btn-outline-danger ms-2"
-//                       onClick={() => deleteCourse(index)}
-//                     >
-//                       🗑 Delete
-//                     </button>
-//                   </div>
-
+//               {/* TITLE + STATUS */}
+//               <div className="d-flex justify-content-between">
+//                 <div>
+//                   <h5 className="mb-0 fw-semibold">{course.title}</h5>
 //                   <small className="text-muted">
-//                     Modules: {course.modules?.length || 0}
+//                     {course.category}
 //                   </small>
 //                 </div>
 
+//                 <span
+//                   className={`badge ${
+//                     course.status === "PUBLISHED"
+//                       ? "bg-success"
+//                       : "bg-warning text-dark"
+//                   }`}
+//                 >
+//                   {course.status}
+//                 </span>
 //               </div>
+
+//               {/* DESCRIPTION */}
+//               <p className="text-muted mt-3">
+//                 {course.description}
+//               </p>
+
+//               {/* STATS */}
+//               <div className="d-flex justify-content-between align-items-center">
+//                 <div className="text-muted">
+//                   👥 {course.students || 0}
+//                   &nbsp;&nbsp;
+//                   💲 {course.price || 0}
+//                 </div>
+
+//                 <div className="fw-semibold">
+//                   {course.progress || 0}%
+//                 </div>
+//               </div>
+
+//               {/* PROGRESS BAR */}
+//               <div className="progress mt-2" style={{ height: 6 }}>
+//                 <div
+//                   className="progress-bar"
+//                   style={{
+//                     width: `${course.progress || 0}%`,
+//                   }}
+//                 />
+//               </div>
+
+//               <hr />
+
+//               {/* ACTIONS */}
+//               <div className="d-flex justify-content-between">
+//                 <button
+//                   className="btn btn-sm btn-outline-primary"
+//                   onClick={() => handleEdit(index)}
+//                 >
+//                   ✏ Edit
+//                 </button>
+
+//                 <button
+//                   className="btn btn-sm btn-outline-danger"
+//                   onClick={() => deleteCourse(index)}
+//                 >
+//                   🗑 Delete
+//                 </button>
+//               </div>
+
 //             </div>
-//           );
-//         })}
+//           </div>
+//         ))}
 //       </div>
 
 //       {courses.length === 0 && (
-//         <div className="text-center mt-5 text-muted">
-//           No courses created yet.
-//         </div>
+//         <p className="text-muted">No courses added yet.</p>
 //       )}
 //     </div>
 //   );
 // }
 
-// export default CoursesDashboard;
+// export default MyCourses;
+
+
 
 
 import React, { useEffect, useState } from "react";
@@ -179,18 +164,36 @@ function MyCourses() {
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
 
+  // Fetch courses from backend
   useEffect(() => {
-    const storedCourses =
-      JSON.parse(localStorage.getItem("courses")) || [];
-    setCourses(storedCourses);
+    const fetchCourses = async () => {
+      try {
+        const response = await fetch("http://localhost:8080/api/courses"); // your backend URL
+        if (!response.ok) throw new Error("Failed to fetch courses");
+        const data = await response.json();
+        setCourses(data);
+      } catch (error) {
+        console.error("Error fetching courses:", error);
+      }
+    };
+
+    fetchCourses();
   }, []);
 
-  const deleteCourse = (index) => {
+  const deleteCourse = async (id) => {
     if (!window.confirm("Delete this course?")) return;
 
-    const updated = courses.filter((_, i) => i !== index);
-    localStorage.setItem("courses", JSON.stringify(updated));
-    setCourses(updated);
+    try {
+      const response = await fetch(`http://localhost:8080/api/courses/${id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error("Failed to delete course");
+
+      // Remove from local state
+      setCourses((prev) => prev.filter((c) => c.id !== id));
+    } catch (error) {
+      console.error("Error deleting course:", error);
+    }
   };
 
   // ✅ go to AddCourse page
@@ -199,13 +202,8 @@ function MyCourses() {
   };
 
   // ✅ open edit mode
-  const handleEdit = (index) => {
-    navigate("/editcourse", {
-      state: {
-        editIndex: index,
-        courseData: courses[index],
-      },
-    });
+  const handleEdit = (course) => {
+    navigate("/editcourse", { state: { courseData: course } });
   };
 
   const filteredCourses = courses.filter((course) =>
@@ -214,16 +212,12 @@ function MyCourses() {
 
   return (
     <div className="container mt-4">
-
       {/* HEADER */}
       <div className="d-flex justify-content-between align-items-center mb-3">
         <div>
           <h3 className="fw-bold">Courses</h3>
-          <small className="text-muted">
-            {courses.length} courses created
-          </small>
+          <small className="text-muted">{courses.length} courses</small>
         </div>
-
         <button className="btn btn-primary" onClick={handleCreate}>
           + New Course
         </button>
@@ -239,19 +233,15 @@ function MyCourses() {
       />
 
       <div className="row">
-        {filteredCourses.map((course, index) => (
-          <div className="col-md-6 mb-4" key={index}>
+        {filteredCourses.map((course) => (
+          <div className="col-md-6 mb-4" key={course.id}>
             <div className="card shadow-sm border-0 rounded-4 p-4">
-
               {/* TITLE + STATUS */}
               <div className="d-flex justify-content-between">
                 <div>
                   <h5 className="mb-0 fw-semibold">{course.title}</h5>
-                  <small className="text-muted">
-                    {course.category}
-                  </small>
+                  <small className="text-muted">{course.category}</small>
                 </div>
-
                 <span
                   className={`badge ${
                     course.status === "PUBLISHED"
@@ -264,30 +254,21 @@ function MyCourses() {
               </div>
 
               {/* DESCRIPTION */}
-              <p className="text-muted mt-3">
-                {course.description}
-              </p>
+              <p className="text-muted mt-3">{course.description}</p>
 
               {/* STATS */}
               <div className="d-flex justify-content-between align-items-center">
                 <div className="text-muted">
-                  👥 {course.students || 0}
-                  &nbsp;&nbsp;
-                  💲 {course.price || 0}
+                  👥 {course.students || 0} &nbsp;&nbsp; 💲 {course.price || 0}
                 </div>
-
-                <div className="fw-semibold">
-                  {course.progress || 0}%
-                </div>
+                <div className="fw-semibold">{course.progress || 0}%</div>
               </div>
 
               {/* PROGRESS BAR */}
               <div className="progress mt-2" style={{ height: 6 }}>
                 <div
                   className="progress-bar"
-                  style={{
-                    width: `${course.progress || 0}%`,
-                  }}
+                  style={{ width: `${course.progress || 0}%` }}
                 />
               </div>
 
@@ -297,26 +278,24 @@ function MyCourses() {
               <div className="d-flex justify-content-between">
                 <button
                   className="btn btn-sm btn-outline-primary"
-                  onClick={() => handleEdit(index)}
+                  onClick={() => handleEdit(course)}
                 >
                   ✏ Edit
                 </button>
-
                 <button
                   className="btn btn-sm btn-outline-danger"
-                  onClick={() => deleteCourse(index)}
+                  onClick={() => deleteCourse(course.id)}
                 >
                   🗑 Delete
                 </button>
               </div>
-
             </div>
           </div>
         ))}
       </div>
 
       {courses.length === 0 && (
-        <p className="text-muted">No courses added yet.</p>
+        <p className="text-muted">No courses available.</p>
       )}
     </div>
   );

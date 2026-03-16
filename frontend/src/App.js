@@ -65,7 +65,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
-import StartingPage from "./pages/StartingPage";
+import StartingPage from "./pages/LandingPage";
 import OTP from "./pages/OTP";
 import ForgotPassword from "./pages/ForgotPassword";
 
@@ -85,6 +85,7 @@ import TrainerLayout from "./pages/trainer/TrainerLayout";
 import TrainerDashboard from "./pages/trainer/TrainerDashboard";
 import AddCourse from "./pages/trainer/AddCourse";
 import MyCourses from "./pages/trainer/MyCourses";
+import EditCourse from "./pages/trainer/EditCourse";
 import Students from "./pages/trainer/Students";
 import TrainerQuiz from "./pages/trainer/TrainerQuiz";
 import Materials from "./pages/trainer/Materials";
@@ -118,6 +119,7 @@ function App() {
         <Route element={<TrainerLayout />}>
           <Route path="/trainerdashboard" element={<TrainerDashboard />} />
           <Route path="/addcourse" element={<AddCourse />} />
+          <Route path="/editcourse" element={<EditCourse />} />
           <Route path="/mycourses" element={<MyCourses />} />
           <Route path="/students" element={<Students />} />
           <Route path="/trainerquiz" element={<TrainerQuiz />} />
