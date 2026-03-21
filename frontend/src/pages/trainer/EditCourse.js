@@ -890,6 +890,834 @@
 //890
 
 
+//1
+
+
+// import React, { useState, useEffect } from "react";
+// import { useLocation, useNavigate } from "react-router-dom";
+
+// function EditCourse() {
+//   const location = useLocation();
+//   const navigate = useNavigate();
+
+//   // ✅ FIXED: get course data from navigation state
+//   const courseData = location.state?.courseData;
+//   const courseId = courseData?.id;
+
+//   const [course, setCourse] = useState(
+//     courseData || {
+//       id: null,
+//       icon: "📘",
+//       title: "",
+//       description: "",
+//       category: "",
+//       level: "Beginner",
+//       price: 0,
+//       status: "DRAFT",
+//       modules: [],
+//       createdAt: new Date().toISOString(),
+//     }
+//   );
+
+//   const icons = ["📘", "📗", "📕", "🎨", "💻", "🧠", "🔬", "📊", "🎯", "🚀", "⚡", "🎓"];
+//   const categories = [
+//     "Web Development",
+//     "Programming",
+//     "Backend",
+//     "Design",
+//     "Data Science",
+//     "Mobile Development",
+//     "DevOps",
+//     "AI/ML"
+//   ];
+//   const levels = ["Beginner", "Intermediate", "Advanced"];
+
+//   const lessonTypes = [
+//     { label: "Video", icon: "🎥" },
+//     { label: "PDF/Notes", icon: "📄" },
+//     { label: "Assignment", icon: "📝" },
+//   ];
+
+//   // ✅ Fetch latest course data from backend
+//   useEffect(() => {
+//     if (!courseId) return;
+
+//     fetch(`http://localhost:8080/api/courses/${courseId}`)
+//       .then(res => res.json())
+//       .then(data => {
+//         if (!data.modules) data.modules = [];
+//         data.modules.forEach(m => {
+//           if (!m.lessons) m.lessons = [];
+//         });
+//         setCourse(data);
+//       })
+//       .catch(err => console.error("Fetch error:", err));
+//   }, [courseId]);
+
+//   const handleChange = (e) => {
+//     const { name, value } = e.target;
+//     setCourse(prev => ({
+//       ...prev,
+//       [name]: name === "price" ? Number(value) : value
+//     }));
+//   };
+
+//   const setStatus = (status) => {
+//     setCourse(prev => ({ ...prev, status }));
+//   };
+
+//   // ---------------- MODULES ----------------
+
+//   const addModule = () => {
+//     setCourse(prev => ({
+//       ...prev,
+//       modules: [...prev.modules, { id: null, title: "", lessons: [] }]
+//     }));
+//   };
+
+//   const deleteModule = (mIndex) => {
+//     setCourse(prev => ({
+//       ...prev,
+//       modules: prev.modules.filter((_, i) => i !== mIndex)
+//     }));
+//   };
+
+//   const updateModuleTitle = (mIndex, value) => {
+//     setCourse(prev => {
+//       const updated = [...prev.modules];
+//       updated[mIndex].title = value;
+//       return { ...prev, modules: updated };
+//     });
+//   };
+
+//   // ---------------- LESSONS ----------------
+
+//   const addLesson = (mIndex) => {
+//     setCourse(prev => {
+//       const updated = [...prev.modules];
+//       updated[mIndex].lessons.push({
+//         id: null,
+//         title: "",
+//         type: "Video",
+//         duration: "",
+//         fileName: ""
+//       });
+//       return { ...prev, modules: updated };
+//     });
+//   };
+
+//   const deleteLesson = (mIndex, lIndex) => {
+//     setCourse(prev => {
+//       const updated = [...prev.modules];
+//       updated[mIndex].lessons =
+//         updated[mIndex].lessons.filter((_, i) => i !== lIndex);
+//       return { ...prev, modules: updated };
+//     });
+//   };
+
+//   const updateLesson = (mIndex, lIndex, field, value) => {
+//     setCourse(prev => {
+//       const updated = [...prev.modules];
+//       updated[mIndex].lessons[lIndex][field] = value;
+//       return { ...prev, modules: updated };
+//     });
+//   };
+
+//   const handleFileUpload = (mIndex, lIndex, file) => {
+//     if (!file) return;
+
+//     setCourse(prev => {
+//       const updated = [...prev.modules];
+//       updated[mIndex].lessons[lIndex].fileName = file.name;
+//       return { ...prev, modules: updated };
+//     });
+//   };
+
+//   // ---------------- API ----------------
+
+//   const updateCourse = async () => {
+//     if (!course.title.trim() || !course.category) {
+//       alert("Please fill required fields");
+//       return;
+//     }
+
+//     try {
+//       const response = await fetch(
+//         `http://localhost:8080/api/courses/${courseId}`,
+//         {
+//           method: "PUT",
+//           headers: { "Content-Type": "application/json" },
+//           body: JSON.stringify(course)
+//         }
+//       );
+
+//       if (!response.ok) {
+//         const text = await response.text();
+//         throw new Error(text || "Failed to update course");
+//       }
+
+//       alert("Course Updated ✅");
+//       navigate("/mycourses");
+
+//     } catch (err) {
+//       console.error(err);
+//       alert("Error updating course ❌: " + err.message);
+//     }
+//   };
+
+//   const deleteCourse = async () => {
+//     if (!window.confirm("Are you sure you want to delete this course?"))
+//       return;
+
+//     try {
+//       const response = await fetch(
+//         `http://localhost:8080/api/courses/${courseId}`,
+//         {
+//           method: "DELETE"
+//         }
+//       );
+
+//       if (!response.ok) {
+//         const text = await response.text();
+//         throw new Error(text || "Failed to delete course");
+//       }
+
+//       alert("Course Deleted ✅");
+//       navigate("/mycourses");
+
+//     } catch (err) {
+//       console.error(err);
+//       alert("Error deleting course ❌: " + err.message);
+//     }
+//   };
+
+//   // ---------------- UI ----------------
+
+//   return (
+//     <div className="container mt-4">
+//       <div className="card shadow-lg p-4 rounded-4">
+
+//         <h4 className="mb-4">Edit Course</h4>
+
+//         {/* ICON PICKER */}
+//         <div className="d-flex flex-wrap gap-2 mb-3">
+//           {icons.map(icon => (
+//             <div
+//               key={icon}
+//               onClick={() => setCourse(prev => ({ ...prev, icon }))}
+//               className="p-2 border rounded text-center"
+//               style={{
+//                 cursor: "pointer",
+//                 fontSize: "24px",
+//                 background: course.icon === icon ? "#e7f1ff" : "#fff"
+//               }}
+//             >
+//               {icon}
+//             </div>
+//           ))}
+//         </div>
+
+//         {/* TITLE */}
+//         <input
+//           name="title"
+//           value={course.title}
+//           onChange={handleChange}
+//           className="form-control mb-3"
+//           placeholder="Course Title"
+//         />
+
+//         {/* DESCRIPTION */}
+//         <textarea
+//           name="description"
+//           value={course.description}
+//           onChange={handleChange}
+//           className="form-control mb-3"
+//           placeholder="Description"
+//         />
+
+//         {/* CATEGORY */}
+//         <select
+//           name="category"
+//           value={course.category}
+//           onChange={handleChange}
+//           className="form-select mb-3"
+//         >
+//           <option value="">Select category</option>
+//           {categories.map(c => (
+//             <option key={c}>{c}</option>
+//           ))}
+//         </select>
+
+//         {/* PRICE */}
+//         <input
+//           type="number"
+//           name="price"
+//           value={course.price}
+//           onChange={handleChange}
+//           className="form-control mb-3"
+//           placeholder="Price"
+//         />
+
+//         {/* STATUS */}
+//         <div className="mb-4">
+//           {["DRAFT", "PUBLISHED", "ARCHIVED"].map(s => (
+//             <button
+//               key={s}
+//               className={`btn me-2 ${course.status === s ? "btn-warning" : "btn-outline-secondary"
+//                 }`}
+//               onClick={() => setStatus(s)}
+//             >
+//               {s}
+//             </button>
+//           ))}
+//         </div>
+
+//         {/* MODULES */}
+//         <div className="mb-4">
+//           <div className="d-flex justify-content-between">
+//             <h5>Modules</h5>
+//             <button
+//               className="btn btn-info btn-sm"
+//               onClick={addModule}
+//             >
+//               + Add Module
+//             </button>
+//           </div>
+
+//           {course.modules.map((module, mIndex) => (
+//             <div key={mIndex} className="border p-3 rounded mt-3 bg-light">
+
+//               <div className="d-flex mb-2">
+//                 <input
+//                   className="form-control"
+//                   value={module.title}
+//                   placeholder="Module Title"
+//                   onChange={(e) =>
+//                     updateModuleTitle(mIndex, e.target.value)
+//                   }
+//                 />
+
+//                 <button
+//                   className="btn btn-danger btn-sm ms-2"
+//                   onClick={() => deleteModule(mIndex)}
+//                 >
+//                   🗑
+//                 </button>
+//               </div>
+
+//               {module.lessons.map((lesson, lIndex) => (
+//                 <div key={lIndex} className="border p-3 rounded mb-2 bg-white">
+
+//                   <input
+//                     className="form-control mb-2"
+//                     placeholder="Lesson Title"
+//                     value={lesson.title}
+//                     onChange={(e) =>
+//                       updateLesson(mIndex, lIndex, "title", e.target.value)
+//                     }
+//                   />
+
+//                   <select
+//                     className="form-select mb-2"
+//                     value={lesson.type}
+//                     onChange={(e) =>
+//                       updateLesson(mIndex, lIndex, "type", e.target.value)
+//                     }
+//                   >
+//                     {lessonTypes.map(t => (
+//                       <option key={t.label} value={t.label}>
+//                         {t.icon} {t.label}
+//                       </option>
+//                     ))}
+//                   </select>
+
+//                   {lesson.fileName && (
+//                     <div className="text-success mb-2">
+//                       Current File: {lesson.fileName}
+//                     </div>
+//                   )}
+
+
+//                   <input
+//                     type="file"
+//                     className="form-control"
+//                     onChange={(e) =>
+//                       handleFileUpload(mIndex, lIndex, e.target.files?.[0])
+//                     }
+//                   />
+
+//                 </div>
+//               ))}
+
+//               <button
+//                 className="btn btn-outline-primary btn-sm w-100"
+//                 onClick={() => addLesson(mIndex)}
+//               >
+//                 + Add Lesson
+//               </button>
+
+//             </div>
+//           ))}
+//         </div>
+
+//         <div className="d-flex justify-content-between mt-4">
+//           <button className="btn btn-danger" onClick={deleteCourse}>
+//             Delete Course
+//           </button>
+
+//           <button className="btn btn-primary" onClick={updateCourse}>
+//             Update Course
+//           </button>
+//         </div>
+
+//       </div>
+//     </div>
+//   );
+// }
+
+// export default EditCourse;
+
+
+
+
+
+//chudhm work avthundho ledho
+
+
+// import React, { useState, useEffect } from "react";
+// import { useLocation, useNavigate } from "react-router-dom";
+
+// function EditCourse() {
+//   const location = useLocation();
+//   const navigate = useNavigate();
+
+//   const courseData = location.state?.courseData;
+//   const courseId = courseData?.id;
+
+//   const [course, setCourse] = useState(
+//     courseData || {
+//       id: null,
+//       icon: "📘",
+//       title: "",
+//       description: "",
+//       category: "",
+//       level: "Beginner",
+//       status: "DRAFT",
+//       modules: [],
+//       createdAt: new Date().toISOString(),
+//     }
+//   );
+
+//   const icons = ["📘", "📗", "📕", "🎨", "💻", "🧠", "🔬", "📊", "🎯", "🚀", "⚡", "🎓"];
+
+//   const categories = [
+//     "Web Development",
+//     "Programming",
+//     "Backend",
+//     "Design",
+//     "Data Science",
+//     "Mobile Development",
+//     "DevOps",
+//     "AI/ML"
+//   ];
+
+//   const levels = ["Beginner", "Intermediate", "Advanced"];
+
+//   const lessonTypes = [
+//     { label: "Video", icon: "🎥" },
+//     { label: "PDF/Notes", icon: "📄" },
+//     { label: "Assignment", icon: "📝" },
+//   ];
+
+//   // ✅ Fetch latest course
+//   useEffect(() => {
+//     if (!courseId) return;
+
+//     fetch(`http://localhost:8080/api/courses/${courseId}`)
+//       .then(res => res.json())
+//       .then(data => {
+//         if (!data.modules) data.modules = [];
+//         data.modules.forEach(m => {
+//           if (!m.lessons) m.lessons = [];
+//         });
+//         setCourse(data);
+//       })
+//       .catch(err => console.error("Fetch error:", err));
+//   }, [courseId]);
+
+//   // ✅ FIXED (no price logic)
+//   const handleChange = (e) => {
+//     const { name, value } = e.target;
+
+//     // ignore price field
+//     if (name === "price") return;
+
+//     setCourse(prev => ({
+//       ...prev,
+//       [name]: value
+//     }));
+//   };
+
+//   const setStatus = (status) => {
+//     setCourse(prev => ({ ...prev, status }));
+//   };
+
+//   // ---------------- MODULES ----------------
+
+//   const addModule = () => {
+//     setCourse(prev => ({
+//       ...prev,
+//       modules: [...prev.modules, { id: null, title: "", lessons: [] }]
+//     }));
+//   };
+
+//   const deleteModule = (mIndex) => {
+//     setCourse(prev => ({
+//       ...prev,
+//       modules: prev.modules.filter((_, i) => i !== mIndex)
+//     }));
+//   };
+
+//   const updateModuleTitle = (mIndex, value) => {
+//     setCourse(prev => {
+//       const updated = [...prev.modules];
+//       updated[mIndex].title = value;
+//       return { ...prev, modules: updated };
+//     });
+//   };
+
+//   // ---------------- LESSONS ----------------
+
+//   const addLesson = (mIndex) => {
+//     setCourse(prev => {
+//       const updated = [...prev.modules];
+//       updated[mIndex].lessons.push({
+//         id: null,
+//         title: "",
+//         type: "Video",
+//         duration: "",
+//         fileName: ""
+//       });
+//       return { ...prev, modules: updated };
+//     });
+//   };
+
+//   const deleteLesson = (mIndex, lIndex) => {
+//     setCourse(prev => {
+//       const updated = [...prev.modules];
+//       updated[mIndex].lessons =
+//         updated[mIndex].lessons.filter((_, i) => i !== lIndex);
+//       return { ...prev, modules: updated };
+//     });
+//   };
+
+//   const updateLesson = (mIndex, lIndex, field, value) => {
+//     setCourse(prev => {
+//       const updated = [...prev.modules];
+//       updated[mIndex].lessons[lIndex][field] = value;
+//       return { ...prev, modules: updated };
+//     });
+//   };
+
+//   // const handleFileUpload = (mIndex, lIndex, file) => {
+//   //   if (!file) return;
+
+//   //   setCourse(prev => {
+//   //     const updated = [...prev.modules];
+//   //     updated[mIndex].lessons[lIndex].fileName = file.name;
+//   //     return { ...prev, modules: updated };
+//   //   });
+//   // };
+//   const handleFileUpload = (mIndex, lIndex, file) => {
+//   if (!file) return;
+
+//   setCourse(prev => {
+//     const updated = [...prev.modules];
+//     updated[mIndex].lessons[lIndex].fileName = file.name;
+//     updated[mIndex].lessons[lIndex].file = file; // ✅ IMPORTANT ADD THIS
+//     return { ...prev, modules: updated };
+//   });
+// };
+
+//   // ---------------- API ----------------
+
+//   const updateCourse = async () => {
+//     if (!course.title.trim() || !course.category) {
+//       alert("Please fill required fields");
+//       return;
+//     }
+
+//     // ✅ CLEAN PAYLOAD (NO PRICE)
+//     const payload = {
+//       id: course.id,
+//       icon: course.icon,
+//       title: course.title,
+//       description: course.description,
+//       category: course.category,
+//       level: course.level,
+//       status: course.status,
+//       createdAt: course.createdAt,
+
+//       modules: course.modules.map(module => ({
+//         id: module.id,
+//         title: module.title,
+//         lessons: module.lessons.map(lesson => ({
+//           id: lesson.id,
+//           title: lesson.title,
+//           type: lesson.type,
+//           fileName: lesson.fileName || null
+//         }))
+//       }))
+//     };
+
+//     try {
+//       const response = await fetch(
+//         `http://localhost:8080/api/courses/${courseId}`,
+//         {
+//           method: "PUT",
+//           headers: { "Content-Type": "application/json" },
+//           body: JSON.stringify(payload)
+//         }
+//       );
+
+//       if (!response.ok) {
+//         const text = await response.text();
+//         throw new Error(text || "Failed to update course");
+//       }
+
+//       alert("Course Updated ✅");
+//       navigate("/mycourses");
+
+//     } catch (err) {
+//       console.error(err);
+//       alert("Error updating course ❌: " + err.message);
+//     }
+//   };
+
+//   const deleteCourse = async () => {
+//     if (!window.confirm("Are you sure you want to delete this course?"))
+//       return;
+
+//     try {
+//       const response = await fetch(
+//         `http://localhost:8080/api/courses/${courseId}`,
+//         { method: "DELETE" }
+//       );
+
+//       if (!response.ok) {
+//         const text = await response.text();
+//         throw new Error(text || "Failed to delete course");
+//       }
+
+//       alert("Course Deleted ✅");
+//       navigate("/mycourses");
+
+//     } catch (err) {
+//       console.error(err);
+//       alert("Error deleting course ❌: " + err.message);
+//     }
+//   };
+
+//   // ---------------- UI ----------------
+
+//   return (
+//     <div className="container mt-4">
+//       <div className="card shadow-lg p-4 rounded-4">
+
+//         <h4 className="mb-4">Edit Course</h4>
+
+//         <div className="d-flex flex-wrap gap-2 mb-3">
+//           {icons.map(icon => (
+//             <div
+//               key={icon}
+//               onClick={() => setCourse(prev => ({ ...prev, icon }))}
+//               className="p-2 border rounded text-center"
+//               style={{
+//                 cursor: "pointer",
+//                 fontSize: "24px",
+//                 background: course.icon === icon ? "#e7f1ff" : "#fff"
+//               }}
+//             >
+//               {icon}
+//             </div>
+//           ))}
+//         </div>
+
+//         <input
+//           name="title"
+//           value={course.title}
+//           onChange={handleChange}
+//           className="form-control mb-3"
+//           placeholder="Course Title"
+//         />
+
+//         <textarea
+//           name="description"
+//           value={course.description}
+//           onChange={handleChange}
+//           className="form-control mb-3"
+//           placeholder="Description"
+//         />
+
+//         <select
+//           name="category"
+//           value={course.category}
+//           onChange={handleChange}
+//           className="form-select mb-3"
+//         >
+//           <option value="">Select category</option>
+//           {categories.map(c => (
+//             <option key={c}>{c}</option>
+//           ))}
+//         </select>
+
+//         {/* ✅ UI SAME, but ignored */}
+//         <input
+//           type="number"
+//           name="price"
+//           value={course.price || ""}
+//           onChange={handleChange}
+//           className="form-control mb-3"
+//           placeholder="Price"
+//         />
+
+//         <div className="mb-4">
+//           {["DRAFT", "PUBLISHED", "ARCHIVED"].map(s => (
+//             <button
+//               key={s}
+//               className={`btn me-2 ${course.status === s ? "btn-warning" : "btn-outline-secondary"}`}
+//               onClick={() => setStatus(s)}
+//             >
+//               {s}
+//             </button>
+//           ))}
+//         </div>
+
+
+//         {/* MODULES */}        <div className="mb-4">
+//           <div className="d-flex justify-content-between">
+//             <h5>Modules</h5>
+//             <button
+//               className="btn btn-info btn-sm"
+//               onClick={addModule}
+//             >
+//               + Add Module
+//             </button>
+//           </div>
+
+//           {course.modules.map((module, mIndex) => (
+//             <div key={mIndex} className="border p-3 rounded mt-3 bg-light">
+
+//               <div className="d-flex mb-2">
+//                 <input
+//                   className="form-control"
+//                   value={module.title}
+//                   placeholder="Module Title"
+//                   onChange={(e) =>
+//                     updateModuleTitle(mIndex, e.target.value)
+//                   }
+//                 />
+
+//                 <button
+//                   className="btn btn-danger btn-sm ms-2"
+//                   onClick={() => deleteModule(mIndex)}
+//                 >
+//                   🗑
+//                 </button>
+//               </div>
+
+//               {module.lessons.map((lesson, lIndex) => (
+//                 <div key={lIndex} className="border p-3 rounded mb-2 bg-white">
+
+//                   <input
+//                     className="form-control mb-2"
+//                     placeholder="Lesson Title"
+//                     value={lesson.title}
+//                     onChange={(e) =>
+//                       updateLesson(mIndex, lIndex, "title", e.target.value)
+//                     }
+//                   />
+                  
+
+//                   <select
+//                     className="form-select mb-2"
+//                     value={lesson.type}
+//                     onChange={(e) =>
+//                       updateLesson(mIndex, lIndex, "type", e.target.value)
+//                     }
+//                   >
+//                     {lessonTypes.map(t => (
+//                       <option key={t.label} value={t.label}>
+//                         {t.icon} {t.label}
+//                       </option>
+//                     ))}
+//                   </select>
+
+//                   {lesson.fileName && (
+//                     <div className="text-success mb-2">
+//                       Current File: {lesson.fileName}
+//                     </div>
+//                   )}
+
+
+//                   <input
+//                     type="file"
+//                     className="form-control"
+//                     onChange={(e) =>
+//                       handleFileUpload(mIndex, lIndex, e.target.files?.[0])
+//                     }
+//                   />
+
+//                 </div>
+//               ))}
+
+//               <button
+//                 className="btn btn-outline-primary btn-sm w-100"
+//                 onClick={() => addLesson(mIndex)}
+//               >
+//                 + Add Lesson
+//               </button>
+
+//             </div>
+//           ))}
+//         </div>
+
+//         {/* MODULES UI SAME (unchanged) */}
+//         {/* (kept exactly as your code) */}
+
+//         <div className="d-flex justify-content-between mt-4">
+//           <button className="btn btn-danger" onClick={deleteCourse}>
+//             Delete Course
+//           </button>
+
+//           <button className="btn btn-primary" onClick={updateCourse}>
+//             Update Course
+//           </button>
+//         </div>
+
+
+
+//       </div>
+//     </div>
+//   );
+// }
+
+// export default EditCourse;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 import React, { useState, useEffect } from "react";
@@ -899,7 +1727,6 @@ function EditCourse() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // ✅ FIXED: get course data from navigation state
   const courseData = location.state?.courseData;
   const courseId = courseData?.id;
 
@@ -911,25 +1738,20 @@ function EditCourse() {
       description: "",
       category: "",
       level: "Beginner",
-      price: 0,
       status: "DRAFT",
       modules: [],
       createdAt: new Date().toISOString(),
     }
   );
 
-  const icons = ["📘", "📗", "📕", "🎨", "💻", "🧠", "🔬", "📊", "🎯", "🚀", "⚡", "🎓"];
+  const icons = ["📘","📗","📕","🎨","💻","🧠","🔬","📊","🎯","🚀","⚡","🎓"];
+
   const categories = [
-    "Web Development",
-    "Programming",
-    "Backend",
-    "Design",
-    "Data Science",
-    "Mobile Development",
-    "DevOps",
-    "AI/ML"
+    "Web Development","Programming","Backend","Design",
+    "Data Science","Mobile Development","DevOps","AI/ML"
   ];
-  const levels = ["Beginner", "Intermediate", "Advanced"];
+
+  const levels = ["Beginner","Intermediate","Advanced"];
 
   const lessonTypes = [
     { label: "Video", icon: "🎥" },
@@ -937,7 +1759,7 @@ function EditCourse() {
     { label: "Assignment", icon: "📝" },
   ];
 
-  // ✅ Fetch latest course data from backend
+  // ✅ FETCH COURSE
   useEffect(() => {
     if (!courseId) return;
 
@@ -945,20 +1767,26 @@ function EditCourse() {
       .then(res => res.json())
       .then(data => {
         if (!data.modules) data.modules = [];
+
         data.modules.forEach(m => {
           if (!m.lessons) m.lessons = [];
+
+          m.lessons.forEach(l => {
+            l.file = null; // important for edit
+          });
         });
+
         setCourse(data);
       })
-      .catch(err => console.error("Fetch error:", err));
+      .catch(err => console.error(err));
   }, [courseId]);
 
+  // BASIC
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setCourse(prev => ({
-      ...prev,
-      [name]: name === "price" ? Number(value) : value
-    }));
+    if (name === "price") return;
+
+    setCourse(prev => ({ ...prev, [name]: value }));
   };
 
   const setStatus = (status) => {
@@ -999,7 +1827,8 @@ function EditCourse() {
         title: "",
         type: "Video",
         duration: "",
-        fileName: ""
+        fileName: "",
+        file: null
       });
       return { ...prev, modules: updated };
     });
@@ -1022,17 +1851,19 @@ function EditCourse() {
     });
   };
 
+  // ✅ FILE UPLOAD
   const handleFileUpload = (mIndex, lIndex, file) => {
     if (!file) return;
 
     setCourse(prev => {
       const updated = [...prev.modules];
       updated[mIndex].lessons[lIndex].fileName = file.name;
+      updated[mIndex].lessons[lIndex].file = file;
       return { ...prev, modules: updated };
     });
   };
 
-  // ---------------- API ----------------
+  // ---------------- UPDATE API ----------------
 
   const updateCourse = async () => {
     if (!course.title.trim() || !course.category) {
@@ -1040,19 +1871,59 @@ function EditCourse() {
       return;
     }
 
+    const payload = {
+      id: course.id,
+      icon: course.icon,
+      title: course.title,
+      description: course.description,
+      category: course.category,
+      level: course.level,
+      status: course.status,
+      createdAt: course.createdAt,
+
+      modules: course.modules.map(module => ({
+        id: module.id,
+        title: module.title,
+
+        lessons: module.lessons.map(lesson => ({
+          id: lesson.id,
+          title: lesson.title,
+          type: lesson.type,
+          duration: lesson.duration, // ✅ ADDED
+          fileName: lesson.fileName || null
+        }))
+      }))
+    };
+
+    const formData = new FormData();
+
+    // JSON
+    formData.append(
+      "course",
+      new Blob([JSON.stringify(payload)], { type: "application/json" })
+    );
+
+    // FILES
+    course.modules.forEach(module => {
+      module.lessons.forEach(lesson => {
+        if (lesson.file) {
+          formData.append("files", lesson.file);
+        }
+      });
+    });
+
     try {
       const response = await fetch(
         `http://localhost:8080/api/courses/${courseId}`,
         {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(course)
+          body: formData
         }
       );
 
       if (!response.ok) {
         const text = await response.text();
-        throw new Error(text || "Failed to update course");
+        throw new Error(text);
       }
 
       alert("Course Updated ✅");
@@ -1060,34 +1931,18 @@ function EditCourse() {
 
     } catch (err) {
       console.error(err);
-      alert("Error updating course ❌: " + err.message);
+      alert("Error updating ❌");
     }
   };
 
   const deleteCourse = async () => {
-    if (!window.confirm("Are you sure you want to delete this course?"))
-      return;
+    if (!window.confirm("Delete course?")) return;
 
-    try {
-      const response = await fetch(
-        `http://localhost:8080/api/courses/${courseId}`,
-        {
-          method: "DELETE"
-        }
-      );
+    await fetch(`http://localhost:8080/api/courses/${courseId}`, {
+      method: "DELETE"
+    });
 
-      if (!response.ok) {
-        const text = await response.text();
-        throw new Error(text || "Failed to delete course");
-      }
-
-      alert("Course Deleted ✅");
-      navigate("/mycourses");
-
-    } catch (err) {
-      console.error(err);
-      alert("Error deleting course ❌: " + err.message);
-    }
+    navigate("/mycourses");
   };
 
   // ---------------- UI ----------------
@@ -1098,7 +1953,7 @@ function EditCourse() {
 
         <h4 className="mb-4">Edit Course</h4>
 
-        {/* ICON PICKER */}
+        {/* ICON */}
         <div className="d-flex flex-wrap gap-2 mb-3">
           {icons.map(icon => (
             <div
@@ -1122,7 +1977,6 @@ function EditCourse() {
           value={course.title}
           onChange={handleChange}
           className="form-control mb-3"
-          placeholder="Course Title"
         />
 
         {/* DESCRIPTION */}
@@ -1131,7 +1985,6 @@ function EditCourse() {
           value={course.description}
           onChange={handleChange}
           className="form-control mb-3"
-          placeholder="Description"
         />
 
         {/* CATEGORY */}
@@ -1142,28 +1995,17 @@ function EditCourse() {
           className="form-select mb-3"
         >
           <option value="">Select category</option>
-          {categories.map(c => (
-            <option key={c}>{c}</option>
-          ))}
+          {categories.map(c => <option key={c}>{c}</option>)}
         </select>
-
-        {/* PRICE */}
-        <input
-          type="number"
-          name="price"
-          value={course.price}
-          onChange={handleChange}
-          className="form-control mb-3"
-          placeholder="Price"
-        />
 
         {/* STATUS */}
         <div className="mb-4">
-          {["DRAFT", "PUBLISHED", "ARCHIVED"].map(s => (
+          {["DRAFT","PUBLISHED","ARCHIVED"].map(s => (
             <button
               key={s}
-              className={`btn me-2 ${course.status === s ? "btn-warning" : "btn-outline-secondary"
-                }`}
+              className={`btn me-2 ${
+                course.status === s ? "btn-warning" : "btn-outline-secondary"
+              }`}
               onClick={() => setStatus(s)}
             >
               {s}
@@ -1175,10 +2017,7 @@ function EditCourse() {
         <div className="mb-4">
           <div className="d-flex justify-content-between">
             <h5>Modules</h5>
-            <button
-              className="btn btn-info btn-sm"
-              onClick={addModule}
-            >
+            <button className="btn btn-info btn-sm" onClick={addModule}>
               + Add Module
             </button>
           </div>
@@ -1190,12 +2029,10 @@ function EditCourse() {
                 <input
                   className="form-control"
                   value={module.title}
-                  placeholder="Module Title"
                   onChange={(e) =>
                     updateModuleTitle(mIndex, e.target.value)
                   }
                 />
-
                 <button
                   className="btn btn-danger btn-sm ms-2"
                   onClick={() => deleteModule(mIndex)}
@@ -1209,7 +2046,6 @@ function EditCourse() {
 
                   <input
                     className="form-control mb-2"
-                    placeholder="Lesson Title"
                     value={lesson.title}
                     onChange={(e) =>
                       updateLesson(mIndex, lIndex, "title", e.target.value)
@@ -1230,18 +2066,29 @@ function EditCourse() {
                     ))}
                   </select>
 
+                  {/* ✅ DURATION */}
+                  <input
+                    className="form-control mb-2"
+                    placeholder="Duration"
+                    value={lesson.duration || ""}
+                    onChange={(e) =>
+                      updateLesson(mIndex, lIndex, "duration", e.target.value)
+                    }
+                  />
+
+                  {/* CURRENT FILE */}
                   {lesson.fileName && (
                     <div className="text-success mb-2">
                       Current File: {lesson.fileName}
                     </div>
                   )}
 
-
+                  {/* FILE INPUT */}
                   <input
                     type="file"
                     className="form-control"
                     onChange={(e) =>
-                      handleFileUpload(mIndex, lIndex, e.target.files?.[0])
+                      handleFileUpload(mIndex, lIndex, e.target.files[0])
                     }
                   />
 
@@ -1275,4 +2122,3 @@ function EditCourse() {
 }
 
 export default EditCourse;
-

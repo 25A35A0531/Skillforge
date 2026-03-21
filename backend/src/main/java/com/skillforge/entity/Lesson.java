@@ -79,6 +79,7 @@ public class Lesson {
     private String title;
     private String type;
     private String fileName;
+    
 
     // Many Lessons belong to one Module
     @ManyToOne

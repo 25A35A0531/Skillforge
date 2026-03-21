@@ -231,15 +231,267 @@
 // }
 
 
+
+//2
+
+
+//working for uloading files
+
+// package com.skillforge.service;
+
+// import com.skillforge.entity.Course;
+// import com.skillforge.entity.Module;
+// import com.skillforge.entity.Lesson;
+// import com.skillforge.entity.CourseMaterial;
+// import com.skillforge.repository.CourseRepository;
+// import com.skillforge.repository.CourseMaterialRepository;
+
+// import org.springframework.beans.factory.annotation.Autowired;
+// import org.springframework.stereotype.Service;
+
+// import java.util.List;
+
+// @Service
+// public class CourseService {
+
+//     @Autowired
+//     private CourseRepository courseRepository;
+
+//     @Autowired
+//     private CourseMaterialRepository materialRepository;
+
+//     // ✅ SAVE COURSE + MATERIALS
+//     public Course saveCourse(Course course, List<CourseMaterial> materials) {
+
+//         // ✅ Set relationships
+//         if (course.getModules() != null) {
+//             for (Module module : course.getModules()) {
+//                 module.setCourse(course);
+
+//                 if (module.getLessons() != null) {
+//                     for (Lesson lesson : module.getLessons()) {
+//                         lesson.setModule(module);
+//                     }
+//                 }
+//             }
+//         }
+
+//         // ✅ Save course first
+//         Course savedCourse = courseRepository.save(course);
+
+//         // ✅ Save materials
+//         if (materials != null) {
+//             for (CourseMaterial material : materials) {
+//                 material.setCourse(savedCourse);
+//                 materialRepository.save(material);
+//             }
+//         }
+
+//         return savedCourse;
+//     }
+
+//     // ✅ GET ALL
+//     public List<Course> getAllCourses() {
+//         return courseRepository.findAll();
+//     }
+
+//     // ✅ GET BY ID
+//     public Course getCourseById(Long id) {
+//         return courseRepository.findById(id).orElse(null);
+//     }
+
+//     // ✅ UPDATE
+//     public Course updateCourse(Long id, Course updatedCourse) {
+
+//         Course course = getCourseById(id);
+
+//         if (course == null) {
+//             throw new RuntimeException("Course not found");
+//         }
+
+//         course.setTitle(updatedCourse.getTitle());
+//         course.setDescription(updatedCourse.getDescription());
+//         course.setCategory(updatedCourse.getCategory());
+//         course.setStatus(updatedCourse.getStatus());
+//         course.setLevel(updatedCourse.getLevel());
+//         course.setIcon(updatedCourse.getIcon());
+
+//         // ✅ Reset modules
+//         course.getModules().clear();
+
+//         if (updatedCourse.getModules() != null) {
+//             for (Module module : updatedCourse.getModules()) {
+//                 module.setCourse(course);
+
+//                 if (module.getLessons() != null) {
+//                     for (Lesson lesson : module.getLessons()) {
+//                         lesson.setModule(module);
+//                     }
+//                 }
+
+//                 course.getModules().add(module);
+//             }
+//         }
+
+//         return courseRepository.save(course);
+//     }
+
+//     // ✅ DELETE
+//     public void deleteCourse(Long id) {
+//         courseRepository.deleteById(id);
+//     }
+
+//     // ✅ ENROLL FEATURE 🔥
+//     public void incrementEnrollment(Long id) {
+
+//         Course course = courseRepository.findById(id)
+//                 .orElseThrow(() -> new RuntimeException("Course not found"));
+
+//         course.setEnrolledCount(course.getEnrolledCount() + 1);
+
+//         courseRepository.save(course);
+//     }
+// }
+
+
+
+//for editng purpose 
+// package com.skillforge.service;
+
+// import com.skillforge.entity.Course;
+// import com.skillforge.entity.Module;
+// import com.skillforge.entity.Lesson;
+// import com.skillforge.entity.CourseMaterial;
+// import com.skillforge.repository.CourseRepository;
+// import com.skillforge.repository.CourseMaterialRepository;
+
+// import org.springframework.beans.factory.annotation.Autowired;
+// import org.springframework.stereotype.Service;
+
+// import java.util.List;
+
+// @Service
+// public class CourseService {
+
+//     @Autowired
+//     private CourseRepository courseRepository;
+
+//     @Autowired
+//     private CourseMaterialRepository materialRepository;
+
+//     // ✅ SAVE COURSE + MATERIALS
+//     public Course saveCourse(Course course, List<CourseMaterial> materials) {
+
+//         // 🔥 IMPORTANT: set relationships
+//         if (course.getModules() != null) {
+//             for (Module module : course.getModules()) {
+
+//                 module.setCourse(course);
+
+//                 if (module.getLessons() != null) {
+//                     for (Lesson lesson : module.getLessons()) {
+//                         lesson.setModule(module);
+//                     }
+//                 }
+//             }
+//         }
+
+//         // ✅ Save course (cascade should save modules + lessons)
+//         Course savedCourse = courseRepository.save(course);
+
+//         // ✅ Save materials separately
+//         if (materials != null) {
+//             for (CourseMaterial material : materials) {
+//                 material.setCourse(savedCourse);
+//                 materialRepository.save(material);
+//             }
+//         }
+
+//         return savedCourse;
+//     }
+
+//     // ✅ GET ALL
+//     public List<Course> getAllCourses() {
+//         return courseRepository.findAll();
+//     }
+
+//     // ✅ GET BY ID
+//     public Course getCourseById(Long id) {
+//         return courseRepository.findById(id)
+//                 .orElseThrow(() -> new RuntimeException("Course not found"));
+//     }
+
+//     // ✅ UPDATE
+//     public Course updateCourse(Long id, Course updatedCourse) {
+
+//         Course course = getCourseById(id);
+
+//         course.setTitle(updatedCourse.getTitle());
+//         course.setDescription(updatedCourse.getDescription());
+//         course.setCategory(updatedCourse.getCategory());
+//         course.setStatus(updatedCourse.getStatus());
+//         course.setLevel(updatedCourse.getLevel());
+//         course.setIcon(updatedCourse.getIcon());
+
+//         // 🔥 CLEAR OLD MODULES (requires orphanRemoval = true)
+//         course.getModules().clear();
+
+//         if (updatedCourse.getModules() != null) {
+//             for (Module module : updatedCourse.getModules()) {
+
+//                 module.setCourse(course);
+
+//                 if (module.getLessons() != null) {
+//                     for (Lesson lesson : module.getLessons()) {
+//                         lesson.setModule(module);
+//                     }
+//                 }
+
+//                 course.getModules().add(module);
+//             }
+//         }
+
+//         return courseRepository.save(course);
+//     }
+
+//     // ✅ DELETE
+//     public void deleteCourse(Long id) {
+//         courseRepository.deleteById(id);
+//     }
+
+//     // ✅ ENROLL COUNT
+//     public void incrementEnrollment(Long id) {
+
+//         Course course = getCourseById(id);
+
+//         course.setEnrolledCount(course.getEnrolledCount() + 1);
+
+//         courseRepository.save(course);
+//     }
+// }
+
+
+
+
+
+
+
+
 package com.skillforge.service;
 
 import com.skillforge.entity.Course;
-import com.skillforge.entity.Module;
 import com.skillforge.entity.Lesson;
+import com.skillforge.entity.CourseMaterial;
+
 import com.skillforge.repository.CourseRepository;
+import com.skillforge.repository.CourseMaterialRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -248,11 +500,18 @@ public class CourseService {
     @Autowired
     private CourseRepository courseRepository;
 
-    public Course saveCourse(Course course) {
+    @Autowired
+    private CourseMaterialRepository materialRepository;
 
-        // Set relationships for modules and lessons
+    private static final String UPLOAD_DIR =
+            "C:/Users/malle/OneDrive/Desktop/skillforge/backend/uploads/materials/";
+
+    // ================= CREATE =================
+    public Course saveCourse(Course course, List<CourseMaterial> materials) {
+
         if (course.getModules() != null) {
-            for (Module module : course.getModules()) {
+            for (com.skillforge.entity.Module module : course.getModules()) {
+
                 module.setCourse(course);
 
                 if (module.getLessons() != null) {
@@ -263,52 +522,117 @@ public class CourseService {
             }
         }
 
-        return courseRepository.save(course);
+        Course savedCourse = courseRepository.save(course);
+
+        if (materials != null) {
+            for (CourseMaterial material : materials) {
+                material.setCourse(savedCourse);
+                materialRepository.save(material);
+            }
+        }
+
+        return savedCourse;
     }
 
+    // ================= GET =================
     public List<Course> getAllCourses() {
         return courseRepository.findAll();
     }
 
     public Course getCourseById(Long id) {
-        return courseRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Course not found"));
+        return courseRepository.findById(id).orElse(null);
     }
 
-    public Course updateCourse(Long id, Course updated) {
-        Course course = getCourseById(id);
+    // ================= UPDATE =================
+    public Course updateCourseWithFiles(Long id, Course newCourse, MultipartFile[] files) {
 
-        course.setIcon(updated.getIcon());
-        course.setTitle(updated.getTitle());
-        course.setDescription(updated.getDescription());
-        course.setCategory(updated.getCategory());
-        course.setLevel(updated.getLevel());
-        course.setPrice(updated.getPrice());
-        course.setStatus(updated.getStatus());
-        course.setCreatedAt(updated.getCreatedAt());
+        Course existing = courseRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Course not found"));
 
-        // Clear old modules & lessons
-        course.getModules().clear();
+        // ✅ BASIC FIELDS
+        existing.setTitle(newCourse.getTitle());
+        existing.setDescription(newCourse.getDescription());
+        existing.setCategory(newCourse.getCategory());
+        existing.setLevel(newCourse.getLevel());
+        existing.setStatus(newCourse.getStatus());
+        existing.setIcon(newCourse.getIcon());
 
-        // Add new modules & lessons
-        if (updated.getModules() != null) {
-            for (Module module : updated.getModules()) {
-                module.setCourse(course);
+        // 🔥 CLEAR OLD MODULES
+        existing.getModules().clear();
 
-                if (module.getLessons() != null) {
-                    for (Lesson lesson : module.getLessons()) {
-                        lesson.setModule(module);
+        int fileIndex = 0;
+
+        for (com.skillforge.entity.Module m : newCourse.getModules()) {
+
+            com.skillforge.entity.Module newModule = new com.skillforge.entity.Module();
+            newModule.setTitle(m.getTitle());
+            newModule.setCourse(existing);
+
+            List<Lesson> lessons = new ArrayList<>();
+
+            for (Lesson l : m.getLessons()) {
+
+                Lesson newLesson = new Lesson();
+                newLesson.setTitle(l.getTitle());
+                newLesson.setType(l.getType());
+                newLesson.setModule(newModule);
+
+                // ✅ FILE HANDLING
+                if (files != null && fileIndex < files.length) {
+
+                    MultipartFile file = files[fileIndex++];
+
+                    if (!file.isEmpty()) {
+                        try {
+
+                            String cleanName = file.getOriginalFilename()
+                                    .replaceAll("[^a-zA-Z0-9\\.\\-]", "_");
+
+                            String fileName = System.currentTimeMillis() + "_" + cleanName;
+
+                            File folder = new File(UPLOAD_DIR);
+                            if (!folder.exists()) folder.mkdirs();
+
+                            File dest = new File(UPLOAD_DIR, fileName);
+
+                            System.out.println("Saving to: " + dest.getAbsolutePath());
+
+                            file.transferTo(dest);
+
+                            newLesson.setFileName(fileName);
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
                     }
+                } else {
+                    // KEEP OLD FILE
+                    newLesson.setFileName(l.getFileName());
                 }
 
-                course.getModules().add(module);
+                lessons.add(newLesson);
             }
+
+            newModule.setLessons(lessons);
+            existing.getModules().add(newModule);
         }
 
-        return courseRepository.save(course);
+        return courseRepository.save(existing);
     }
 
+    // ================= DELETE =================
     public void deleteCourse(Long id) {
         courseRepository.deleteById(id);
+    }
+
+    // ================= ENROLL =================
+    public void incrementEnrollment(Long id) {
+
+        Course course = courseRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Course not found"));
+
+        course.setEnrolledCount(course.getEnrolledCount() + 1);
+
+        courseRepository.save(course);
     }
 }
