@@ -430,6 +430,208 @@
 
 
 
+//working but adding for new
+
+
+// import React, { useState } from "react";
+// import { useNavigate, Link } from "react-router-dom";
+
+// function Login() {
+
+//   const [email, setEmail] = useState("");
+//   const [password, setPassword] = useState("");
+//   const [message, setMessage] = useState("");
+
+//   const navigate = useNavigate();
+
+//   const handleLogin = async (e) => {
+
+//     e.preventDefault();
+//     setMessage("");
+
+//     console.log("Login Attempt:", email);
+
+//     try {
+
+//       const response = await fetch("http://localhost:8080/api/auth/login", {
+//         method: "POST",
+//         headers: {
+//           "Content-Type": "application/json"
+//         },
+//         body: JSON.stringify({
+//           email,
+//           password
+//         })
+//       });
+
+//       const data = await response.json();
+
+//       console.log("Login API Response:", data);
+
+//       if (response.ok) {
+
+//         console.log("Login successful. Sending OTP...");
+
+//         const otpResponse = await fetch("http://localhost:8080/api/auth/send-otp", {
+//           method: "POST",
+//           headers: {
+//             "Content-Type": "application/json"
+//           },
+//           body: JSON.stringify({
+//             email,
+//             type: "login"
+//           })
+//         });
+
+//         const otpData = await otpResponse.json();
+
+//         console.log("OTP API Response:", otpData);
+
+//         alert("OTP sent to your email");
+
+//         navigate("/otp", { state: { email } });
+
+//       } 
+//       else {
+//         console.log("Login failed:", data.message);
+//         setMessage(data.message);
+//       }
+
+//     } 
+//     catch (error) {
+
+//       console.error("Login Error:", error);
+//       setMessage("Server error");
+
+//     }
+//   };
+
+//   return (
+
+//     <>
+//       <style>{`
+//         .login-container {
+//           height: 100vh;
+//           display: flex;
+//           justify-content: center;
+//           align-items: center;
+//           background: linear-gradient(135deg, #6a11cb, #2575fc);
+//           font-family: Arial, sans-serif;
+//         }
+
+//         .login-card {
+//           background: white;
+//           padding: 40px;
+//           border-radius: 12px;
+//           width: 350px;
+//           text-align: center;
+//           box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+//         }
+
+//         .login-card h2 {
+//           margin-bottom: 20px;
+//         }
+
+//         .login-input {
+//           width: 100%;
+//           padding: 12px;
+//           margin: 10px 0;
+//           border: 2px solid #ccc;
+//           border-radius: 8px;
+//           font-size: 14px;
+//           outline: none;
+//         }
+
+//         .login-input:focus {
+//           border-color: #2575fc;
+//         }
+
+//         .forgot-link {
+//           text-align: right;
+//           margin-bottom: 15px;
+//         }
+
+//         .forgot-link a {
+//           text-decoration: none;
+//           font-size: 13px;
+//           color: #2575fc;
+//         }
+
+//         .forgot-link a:hover {
+//           text-decoration: underline;
+//         }
+
+//         .login-btn {
+//           width: 100%;
+//           padding: 12px;
+//           border: none;
+//           background: #2575fc;
+//           color: white;
+//           font-size: 16px;
+//           border-radius: 8px;
+//           cursor: pointer;
+//           margin-top: 10px;
+//         }
+
+//         .login-btn:hover {
+//           background: #1a5edb;
+//         }
+//       `}</style>
+
+//       <div className="login-container">
+
+//         <div className="login-card">
+
+//           <h2>Login</h2>
+
+//           <form onSubmit={handleLogin}>
+
+//             <input
+//               className="login-input"
+//               type="email"
+//               placeholder="Enter Email"
+//               value={email}
+//               onChange={(e) => setEmail(e.target.value)}
+//               required
+//             />
+
+//             <input
+//               className="login-input"
+//               type="password"
+//               placeholder="Enter Password"
+//               value={password}
+//               onChange={(e) => setPassword(e.target.value)}
+//               required
+//             />
+
+//             <div className="forgot-link">
+//               <Link to="/forgot-password">Forgot Password?</Link>
+//             </div>
+
+//             <button className="login-btn" type="submit">
+//               Login
+//             </button>
+
+//           </form>
+
+//           {message && <p style={{ color: "red" }}>{message}</p>}
+
+//         </div>
+
+//       </div>
+//     </>
+//   );
+// }
+
+// export default Login;
+
+
+
+
+
+
+
+
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 

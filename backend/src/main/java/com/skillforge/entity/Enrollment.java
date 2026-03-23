@@ -1,5 +1,6 @@
 package com.skillforge.entity;
 
+import com.skillforge.model.User;
 import jakarta.persistence.*;
 
 @Entity
@@ -9,16 +10,42 @@ public class Enrollment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long studentId;
-    private Long courseId;
+    // ✅ Link to Course
+    @ManyToOne
+    @JoinColumn(name = "course_id")
+    private Course course;
+
+    // ✅ Link to User (Student)
+    @ManyToOne
+    @JoinColumn(name = "student_id")
+    private User student;
 
     public Enrollment() {}
 
-    public Long getId() { return id; }
+    public Enrollment(Course course, User student) {
+        this.course = course;
+        this.student = student;
+    }
 
-    public Long getStudentId() { return studentId; }
-    public void setStudentId(Long studentId) { this.studentId = studentId; }
+    // Getters & Setters
 
-    public Long getCourseId() { return courseId; }
-    public void setCourseId(Long courseId) { this.courseId = courseId; }
+    public Long getId() {
+        return id;
+    }
+
+    public Course getCourse() {
+        return course;
+    }
+
+    public void setCourse(Course course) {
+        this.course = course;
+    }
+
+    public User getStudent() {
+        return student;
+    }
+
+    public void setStudent(User student) {
+        this.student = student;
+    }
 }

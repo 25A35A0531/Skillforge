@@ -444,6 +444,7 @@ function OTP() {
 
         // ⭐ SAVE USER TO LOCAL STORAGE
         const userData = {
+            id: data.id,  
           email: data.email,
           username: data.username,
           role: data.role

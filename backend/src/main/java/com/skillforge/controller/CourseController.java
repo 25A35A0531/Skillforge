@@ -575,6 +575,138 @@
 // }
 
 
+
+
+//working for enroll execept it all are working
+
+
+// package com.skillforge.controller;
+
+// import com.skillforge.entity.Course;
+// import com.skillforge.entity.CourseMaterial;
+// import com.skillforge.service.CourseService;
+
+// import org.springframework.beans.factory.annotation.Autowired;
+// import org.springframework.http.MediaType;
+// import org.springframework.http.ResponseEntity;
+// import org.springframework.web.bind.annotation.*;
+// import org.springframework.web.multipart.MultipartFile;
+
+// import java.io.File;
+// import java.time.LocalDateTime;
+// import java.util.ArrayList;
+// import java.util.List;
+
+// @RestController
+// @RequestMapping("/api/courses")
+// @CrossOrigin(origins = "http://localhost:3000")
+// public class CourseController {
+
+//     @Autowired
+//     private CourseService courseService;
+
+//     private static final String UPLOAD_DIR =
+//             "C:/Users/malle/OneDrive/Desktop/skillforge/backend/uploads/materials/";
+
+//     // ================= CREATE =================
+//     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+//     public ResponseEntity<?> createCourse(
+//             @RequestPart("course") Course course,
+//             @RequestPart(value = "files", required = false) MultipartFile[] files) {
+
+//         try {
+
+//             List<CourseMaterial> materials = new ArrayList<>();
+
+//             File folder = new File(UPLOAD_DIR);
+//             if (!folder.exists()) folder.mkdirs();
+
+//             if (files != null) {
+//                 for (MultipartFile file : files) {
+
+//                     if (file.isEmpty()) continue;
+
+//                     String cleanName = file.getOriginalFilename()
+//                             .replaceAll("[^a-zA-Z0-9\\.\\-]", "_");
+
+//                     String fileName = System.currentTimeMillis() + "_" + cleanName;
+
+//                     File dest = new File(UPLOAD_DIR, fileName);
+
+//                     System.out.println("Saving to: " + dest.getAbsolutePath());
+
+//                     file.transferTo(dest);
+
+//                     CourseMaterial material = new CourseMaterial();
+//                     material.setFileName(fileName);
+//                     material.setFileUrl("/uploads/materials/" + fileName);
+//                     material.setUploadedAt(LocalDateTime.now());
+
+//                     materials.add(material);
+//                 }
+//             }
+
+//             if (course.getCreatedAt() == null) {
+//                 course.setCreatedAt(LocalDateTime.now());
+//             }
+
+//             Course savedCourse = courseService.saveCourse(course, materials);
+
+//             return ResponseEntity.ok(savedCourse);
+
+//         } catch (Exception e) {
+//             e.printStackTrace();
+//             return ResponseEntity.badRequest().body("Error saving course");
+//         }
+//     }
+
+//     // ================= UPDATE =================
+//     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+//     public ResponseEntity<?> updateCourse(
+//             @PathVariable Long id,
+//             @RequestPart("course") Course course,
+//             @RequestPart(value = "files", required = false) MultipartFile[] files) {
+
+//         try {
+
+//             Course updated = courseService.updateCourseWithFiles(id, course, files);
+
+//             return ResponseEntity.ok(updated);
+
+//         } catch (Exception e) {
+//             e.printStackTrace();
+//             return ResponseEntity.badRequest().body("Update failed");
+//         }
+//     }
+
+//     // ================= GET =================
+//     @GetMapping
+//     public List<Course> getAllCourses() {
+//         return courseService.getAllCourses();
+//     }
+
+//     @GetMapping("/{id}")
+//     public Course getCourse(@PathVariable Long id) {
+//         return courseService.getCourseById(id);
+//     }
+
+//     // ================= DELETE =================
+//     @DeleteMapping("/{id}")
+//     public void deleteCourse(@PathVariable Long id) {
+//         courseService.deleteCourse(id);
+//     }
+
+//     // ================= ENROLL =================
+//     @PostMapping("/{id}/enroll")
+//     public ResponseEntity<?> enroll(@PathVariable Long id) {
+//         courseService.incrementEnrollment(id);
+//         return ResponseEntity.ok("Enrolled Successfully");
+//     }
+// }
+
+
+
+
 package com.skillforge.controller;
 
 import com.skillforge.entity.Course;
@@ -610,7 +742,6 @@ public class CourseController {
             @RequestPart(value = "files", required = false) MultipartFile[] files) {
 
         try {
-
             List<CourseMaterial> materials = new ArrayList<>();
 
             File folder = new File(UPLOAD_DIR);
@@ -627,9 +758,6 @@ public class CourseController {
                     String fileName = System.currentTimeMillis() + "_" + cleanName;
 
                     File dest = new File(UPLOAD_DIR, fileName);
-
-                    System.out.println("Saving to: " + dest.getAbsolutePath());
-
                     file.transferTo(dest);
 
                     CourseMaterial material = new CourseMaterial();
@@ -663,9 +791,7 @@ public class CourseController {
             @RequestPart(value = "files", required = false) MultipartFile[] files) {
 
         try {
-
             Course updated = courseService.updateCourseWithFiles(id, course, files);
-
             return ResponseEntity.ok(updated);
 
         } catch (Exception e) {
@@ -691,10 +817,18 @@ public class CourseController {
         courseService.deleteCourse(id);
     }
 
-    // ================= ENROLL =================
+    // ================= ENROLL (FIXED ✅)
     @PostMapping("/{id}/enroll")
-    public ResponseEntity<?> enroll(@PathVariable Long id) {
-        courseService.incrementEnrollment(id);
-        return ResponseEntity.ok("Enrolled Successfully");
+    public ResponseEntity<?> enroll(
+            @PathVariable Long id,
+            @RequestParam Long userId
+    ) {
+        String response = courseService.enrollStudent(id, userId);
+        return ResponseEntity.ok(response);
     }
+    // ================= GET ENROLLED STUDENTS =================
+@GetMapping("/{courseId}/students")
+public ResponseEntity<?> getStudents(@PathVariable Long courseId) {
+    return ResponseEntity.ok(courseService.getStudentsByCourse(courseId));
+}
 }

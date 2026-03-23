@@ -189,87 +189,114 @@
 
 
 //3
-
 import React, { useEffect, useState } from "react";
 
 function Courses() {
   const [courses, setCourses] = useState([]);
-  const [username, setUsername] = useState("");
-  const [userEmail, setUserEmail] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [userId, setUserId] = useState(null);
 
   useEffect(() => {
-    // Get logged-in user
     const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+
     if (loggedInUser) {
-      setUsername(loggedInUser.username);
-      setUserEmail(loggedInUser.email);
+      console.log("Logged User:", loggedInUser); // 🔥 DEBUG
+      setUserId(loggedInUser.id);
+    } else {
+      alert("User not logged in!");
     }
 
-    // Get all courses
-    const storedCourses = JSON.parse(localStorage.getItem("courses")) || [];
-    setCourses(storedCourses);
+    fetchCourses();
   }, []);
 
-  const handleEnroll = (course) => {
-    const updatedCourses = courses.map((c) => {
-      if (c.id === course.id) {
-        // Initialize students array if not present
-        if (!c.students) c.students = [];
-        // Add user if not already enrolled
-        if (!c.students.includes(username)) {
-          c.students.push(username);
-        }
-      }
-      return c;
-    });
+  // ✅ Fetch courses
+  const fetchCourses = () => {
+    fetch("http://localhost:8080/api/courses")
+      .then((res) => res.json())
+      .then((data) => setCourses(data))
+      .catch((err) => console.error("Fetch error:", err));
+  };
 
-    setCourses(updatedCourses);
-    localStorage.setItem("courses", JSON.stringify(updatedCourses));
-
-    // Optional: track per-student enrollments (for easy lookup)
-    const enrolledCourses =
-      JSON.parse(localStorage.getItem("enrolledCourses")) || [];
-    const alreadyEnrolled = enrolledCourses.some(
-      (c) => c.id === course.id && c.username === username
-    );
-
-    if (!alreadyEnrolled) {
-      enrolledCourses.push({ ...course, username, email: userEmail });
-      localStorage.setItem("enrolledCourses", JSON.stringify(enrolledCourses));
+  // ✅ Enroll API (FINAL FIX)
+  const handleEnroll = (courseId) => {
+    if (!userId) {
+      alert("User ID missing. Please login again.");
+      return;
     }
+
+    console.log("Enrolling -> Course:", courseId, "User:", userId); // 🔥 DEBUG
+
+    fetch(
+      `http://localhost:8080/api/courses/${courseId}/enroll?userId=${userId}`,
+      {
+        method: "POST",
+      }
+    )
+      .then((res) => res.text())
+      .then((msg) => {
+        alert(msg);
+
+        // ✅ Update UI immediately (green button)
+        setCourses((prev) =>
+          prev.map((c) =>
+            c.id === courseId ? { ...c, enrolled: true } : c
+          )
+        );
+      })
+      .catch((err) => console.error("Enroll error:", err));
   };
 
+  // ✅ UI check only
   const isEnrolled = (course) => {
-    return course.students?.includes(username);
+    return course.enrolled === true;
   };
+
+  // ✅ Search filter
+  const filteredCourses = courses.filter((course) =>
+    course.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    course.category?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <div className="p-6 bg-gray-100 min-h-screen">
-      <h2 className="text-2xl font-bold mb-6">Available Courses</h2>
+      <h2 className="text-2xl font-bold mb-4">Available Courses</h2>
 
-      {courses.length === 0 ? (
-        <p className="text-gray-500">No courses available.</p>
+      {/* ✅ Search Bar */}
+      <input
+        type="text"
+        placeholder="Search courses..."
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        className="w-full mb-6 p-3 border rounded-lg"
+      />
+
+      {filteredCourses.length === 0 ? (
+        <p>No courses found.</p>
       ) : (
         <div className="grid md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-6">
-          {courses.map((course) => (
+          {filteredCourses.map((course) => (
             <div
               key={course.id}
-              className="bg-white rounded-xl shadow-md p-5 hover:shadow-lg transition duration-300"
+              className="bg-white rounded-xl shadow-md p-5"
             >
-              <div className="text-4xl mb-3">{course.icon || "📘"}</div>
+              <div className="text-4xl mb-3">
+                {course.icon || "📘"}
+              </div>
 
-              <h3 className="text-lg font-semibold mb-2">{course.title}</h3>
+              <h3 className="font-semibold">{course.title}</h3>
 
-              <p className="text-sm text-gray-600 mb-3">{course.description}</p>
+              <p className="text-sm text-gray-600 mb-2">
+                {course.description}
+              </p>
 
-              <span className="inline-block bg-blue-100 text-blue-600 text-xs px-3 py-1 rounded-full mb-3">
-                {course.category || "General"}
+              <span className="text-xs bg-blue-100 px-2 py-1 rounded">
+                {course.category}
               </span>
 
               <button
-                onClick={() => handleEnroll(course)}
+                onClick={() => handleEnroll(course.id)}
                 disabled={isEnrolled(course)}
-                className={`w-full py-2 rounded-lg text-white font-medium transition ${
+                className={`w-full mt-3 py-2 rounded text-white transition ${
                   isEnrolled(course)
                     ? "bg-green-500 cursor-not-allowed"
                     : "bg-blue-600 hover:bg-blue-700"
